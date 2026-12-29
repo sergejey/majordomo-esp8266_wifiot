@@ -8,6 +8,31 @@
  */
 //
 //
+if (!function_exists('esp8266_wifiot_text')) {
+    function esp8266_wifiot_text($key, $default = '')
+    {
+        static $loaded = false;
+        $requestedKey = $key;
+        if (!$loaded) {
+            $loaded = true;
+            if (defined('ROOT')) {
+                $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+                if ($lang == 'ua') {
+                    $lang = 'uk';
+                }
+                $prefix = ROOT . 'languages/esp8266_wifiot_';
+                if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+                    include_once($prefix . $lang . '.php');
+                }
+                if (file_exists($prefix . 'default.php')) {
+                    include_once($prefix . 'default.php');
+                }
+            }
+        }
+        $name = 'LANG_' . $requestedKey;
+        return defined($name) ? constant($name) : $default;
+    }
+}
 class esp8266_wifiot extends module
 {
     /**
@@ -23,6 +48,16 @@ class esp8266_wifiot extends module
         $this->title = "ESP8266 (Wifi-IoT)";
         $this->module_category = "<#LANG_SECTION_DEVICES#>";
         $this->checkInstalled();
+    }
+
+    /**
+     * Localized module text with English fallback.
+     *
+     * @access public
+     */
+    function t($key, $default = '')
+    {
+        return esp8266_wifiot_text($key, $default);
     }
 
     /**
@@ -291,7 +326,7 @@ class esp8266_wifiot extends module
                         $pin = $m[1];
                         getURL("http://$ip/gpio?st=$value&pin=$pin", 0);
                     } else {
-                        DebMes("Unknown pin number: $name", 'esp8266');
+                        DebMes(sprintf($this->t('ESP8266_UNKNOWN_PIN', 'Unknown pin number: %s'), $name), 'esp8266');
                     }
                 }
                 $properties[$i]['VALUE'] = $value . '';
